@@ -27,7 +27,7 @@ build = @build@
 target = @target@
 prefix = @prefix@
 
-AM_COBC = ../../gcc/gcobol -B $(PWD)/../../gcc
+AM_COBC = $(MULTIBUILDTOP)../../gcc/gcobol -B $(PWD)/$(MULTIBUILDTOP)../../gcc
 AM_COBFLAGS = -dialect gnu -ffixed-form					\
 		-I ${srcdir}/compat/gnu/cpy -I ${srcdir}/posix/cpy
 
@@ -255,3 +255,5 @@ EXTRA_DIST = libgcobol.map libgcobol_posix.map libgcobol_compat_gnu.map \
 	mk-rpath-spec.sh testsuite/runpath.py README.runpath
 
 endif BUILD_LIBGCOBOL
+
+include $(top_srcdir)/../multilib.am

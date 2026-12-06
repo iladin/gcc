@@ -15077,7 +15077,7 @@ actually_create_the_static_field( cbl_field_t *new_var,
                                  : null_pointer_node ;
   tree occurs_lower = build_int_cst_type(SIZE_T, new_var->occurs.bounds.lower);
   tree occurs_upper = build_int_cst_type(SIZE_T, new_var->occurs.bounds.upper);
-  tree attr = build_int_cst_type(SIZE_T, new_var->attr) ;
+  tree attr = build_int_cst_type(UINT64, new_var->attr) ;
   tree type = build_int_cst_type(SCHAR, new_var->type) ;
   tree level = build_int_cst_type(SCHAR, new_var->level) ;
   tree digits = build_int_cst_type(SCHAR, new_var->data.digits) ;
