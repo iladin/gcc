@@ -2568,14 +2568,14 @@ get_time_nanoseconds_local()
 #ifdef HAVE_CLOCK_GETTIME
   struct timespec ts;
   clock_gettime (CLOCK_REALTIME, &ts);
-  retval = ts.tv_sec * 1000000000 + ts.tv_nsec;
+  retval = (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
   return retval;
 //#endif
 //#ifdef HAVE_GETTIMEOFDAY
 #else
   struct timeval tv;
   gettimeofday (&tv, NULL);
-  retval = tv.tv_sec * 1000000000 + tv.tv_usec * 1000;
+  retval = (uint64_t)tv.tv_sec * 1000000000 + (uint64_t)tv.tv_usec * 1000;
   return retval;
 #endif
   return retval;
