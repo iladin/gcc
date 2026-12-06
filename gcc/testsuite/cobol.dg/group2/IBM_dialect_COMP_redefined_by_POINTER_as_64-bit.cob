@@ -1,5 +1,6 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
+      *> { dg-require-effective-target lp64 }
        *> { dg-options "-dialect ibm" }
        *> { dg-output-file "group2/IBM_dialect_COMP_redefined_by_POINTER_as_64-bit.out" }
 

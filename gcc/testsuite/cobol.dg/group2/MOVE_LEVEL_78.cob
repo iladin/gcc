@@ -1,7 +1,8 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
        *> { dg-options "-dialect mf" }
-       *> { dg-output-file "group2/MOVE_LEVEL_78.out" }
+       *> { dg-output-file "group2/MOVE_LEVEL_78.out" { target lp64 } }
+       *> { dg-output-file "group2/MOVE_LEVEL_78-ilp32.out" { target ilp32 } }
         identification   division.
         program-id. prog.
         data division.

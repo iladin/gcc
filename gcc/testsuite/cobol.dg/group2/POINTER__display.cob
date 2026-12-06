@@ -1,6 +1,7 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
-       *> { dg-output-file "group2/POINTER__display.out" }
+       *> { dg-output-file "group2/POINTER__display.out" { target lp64 } }
+       *> { dg-output-file "group2/POINTER__display-ilp32.out" { target ilp32 } }
 
        IDENTIFICATION   DIVISION.
        PROGRAM-ID.      prog.

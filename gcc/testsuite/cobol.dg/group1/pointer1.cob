@@ -1,6 +1,6 @@
 *> { dg-do run }
 *> { dg-output {000000259(\n|\r\n|\r)} }
-*> { dg-output {0x0000000000000103(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?00000103(\n|\r\n|\r)} }
 *> { dg-output {Faith       (\n|\r\n|\r)} }
 *> { dg-output {Hope        (\n|\r\n|\r)} }
 *> { dg-output {Charity     (\n|\r\n|\r)} }

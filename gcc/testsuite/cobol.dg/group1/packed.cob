@@ -1,19 +1,19 @@
 *> { dg-do run }
 *> { dg-output {123(\n|\r\n|\r)} }
 *> { dg-output {16146(\n|\r\n|\r)} }
-*> { dg-output {0x0000000000003f12(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?00003f12(\n|\r\n|\r)} }
 *> { dg-output { (\n|\r\n|\r)} }
 *> { dg-output {123(\n|\r\n|\r)} }
 *> { dg-output {16146(\n|\r\n|\r)} }
-*> { dg-output {0x0000000000003f12(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?00003f12(\n|\r\n|\r)} }
 *> { dg-output { (\n|\r\n|\r)} }
 *> { dg-output {\+123(\n|\r\n|\r)} }
 *> { dg-output {15378(\n|\r\n|\r)} }
-*> { dg-output {0x0000000000003c12(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?00003c12(\n|\r\n|\r)} }
 *> { dg-output { (\n|\r\n|\r)} }
 *> { dg-output {\-123(\n|\r\n|\r)} }
 *> { dg-output {15634(\n|\r\n|\r)} }
-*> { dg-output {0x0000000000003d12(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?00003d12(\n|\r\n|\r)} }
 *> { dg-output { (\n|\r\n|\r)} }
 *> { dg-output {properly FALSE(\n|\r\n|\r)} }
 *> { dg-output {properly TRUE(\n|\r\n|\r)} }

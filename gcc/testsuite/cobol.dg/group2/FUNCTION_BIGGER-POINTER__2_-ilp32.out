@@ -1,0 +1,4 @@
+P4 and P8 before: 0xffffffff 0xffffffff
+Increment N4 and N8
+P4 and P8  after: 0x00000000 0x00000000
+

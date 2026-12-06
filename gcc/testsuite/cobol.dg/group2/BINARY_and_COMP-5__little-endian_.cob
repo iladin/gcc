@@ -1,6 +1,7 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
-       *> { dg-output-file "group2/BINARY_and_COMP-5__little-endian_.out" }
+       *> { dg-output-file "group2/BINARY_and_COMP-5__little-endian_.out" { target lp64 } }
+       *> { dg-output-file "group2/BINARY_and_COMP-5__little-endian_-ilp32.out" { target ilp32 } }
         identification          division.
         program-id.             prog.
         procedure               division.

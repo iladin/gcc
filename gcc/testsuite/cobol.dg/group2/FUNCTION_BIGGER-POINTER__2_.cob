@@ -1,7 +1,8 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
        *> { dg-options "-dialect ibm" }
-       *> { dg-output-file "group2/FUNCTION_BIGGER-POINTER__2_.out" }
+       *> { dg-output-file "group2/FUNCTION_BIGGER-POINTER__2_.out" { target lp64 } }
+       *> { dg-output-file "group2/FUNCTION_BIGGER-POINTER__2_-ilp32.out" { target ilp32 } }
 
         identification   division.
         program-id.      prog.

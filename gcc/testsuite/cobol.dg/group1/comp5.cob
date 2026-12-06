@@ -1,9 +1,9 @@
 *> { dg-do run }
-*> { dg-output {0x0000000000000000 Should be 0x0000000000000000(\n|\r\n|\r)} }
-*> { dg-output {0x0000000020202020 Should be 0x0000000020202020(\n|\r\n|\r)} }
-*> { dg-output {0x0000000030303030 Should be 0x0000000030303030(\n|\r\n|\r)} }
-*> { dg-output {0x0000000022222222 Should be 0x0000000022222222(\n|\r\n|\r)} }
-*> { dg-output {0x00000000ffffffff Should be 0x00000000ffffffff} }
+*> { dg-output {0x(00000000)?00000000 Should be 0x0000000000000000(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?20202020 Should be 0x0000000020202020(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?30303030 Should be 0x0000000030303030(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?22222222 Should be 0x0000000022222222(\n|\r\n|\r)} }
+*> { dg-output {0x(00000000)?ffffffff Should be 0x00000000ffffffff} }
       *> This program is a sanity check of COMP-5 moves and addition.
         program-id. comp5.
         data division.

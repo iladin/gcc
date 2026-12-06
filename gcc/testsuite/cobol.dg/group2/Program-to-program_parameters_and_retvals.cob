@@ -1,6 +1,7 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
-       *> { dg-output-file "group2/Program-to-program_parameters_and_retvals.out" }
+       *> { dg-output-file "group2/Program-to-program_parameters_and_retvals.out" { target lp64 } }
+       *> { dg-output-file "group2/Program-to-program_parameters_and_retvals-ilp32.out" { target ilp32 } }
         IDENTIFICATION DIVISION.
         PROGRAM-ID.  prog.
 

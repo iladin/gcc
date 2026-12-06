@@ -1,6 +1,7 @@
       *> Do not edit this generated file.  See README.txt
       *> { dg-do run }
-       *> { dg-output-file "group2/CDF2_Trouble_with___IF__2_.out" }
+       *> { dg-output-file "group2/CDF2_Trouble_with___IF__2_.out" { target lp64 } }
+       *> { dg-output-file "group2/CDF2_Trouble_with___IF__2_-ilp32.out" { target ilp32 } }
 
       *> This should compile, and doesn't
         identification division.
