@@ -1962,7 +1962,7 @@ mh_to_binary( const cbl_refer_t &destref,
           source = gg_define_variable(SHORT);
           break;
         case 8:
-          source = gg_define_variable(LONG);
+          source = gg_define_variable(INT64);
           break;
         case 16:
           source = gg_define_variable(INT128);

@@ -908,7 +908,7 @@ tree_type_from_field(const cbl_field_t *field)
           }
         else if( digits > 9)
           {
-          retval = LONG;
+          retval = INT64;
           }
         else if( digits > 4)
           {
@@ -931,7 +931,7 @@ tree_type_from_field(const cbl_field_t *field)
           }
         else if( digits > 9)
           {
-          retval = ULONG;
+          retval = UINT64;
           }
         else if( digits > 4)
           {
@@ -963,7 +963,7 @@ tree_type_from_field(const cbl_field_t *field)
           }
         else if( field->data.capacity() == 8 )
           {
-          retval = LONG;
+          retval = INT64;
           }
         else if( field->data.capacity() == 4 )
           {
@@ -990,7 +990,7 @@ tree_type_from_field(const cbl_field_t *field)
           }
         else if( field->data.capacity() == 8 )
           {
-          retval = ULONG;
+          retval = UINT64;
           }
         else if( field->data.capacity() == 4 )
           {
@@ -2053,7 +2053,7 @@ d_and_q_num_disp( tree  &retval,
     case 15:
     case 16:
       {
-      tree type = ULONG;
+      tree type = UINT64;
       int rsize = 8;
       tree left_half;
       tree right_half;
@@ -2382,7 +2382,7 @@ d_and_q_packed(tree &value, tree base, size_t places)
     case 7: // fourteen digits
     case 8: // sixteen digits
       {
-      tree type = ULONG;
+      tree type = UINT64;
       tree lhalf;
       tree rhalf;
       size_t rplaces = 4;
@@ -2842,7 +2842,7 @@ data_decl_type_for(cbl_field_t *field)
             retval = INT;
             break;
           case 8:
-            retval = LONG;
+            retval = INT64;
             break;
           case 16:
             retval = INT128;
@@ -2899,7 +2899,7 @@ data_decl_type_for(cbl_field_t *field)
         retval = UINT;
         break;
       case 8:
-        retval = ULONG;
+        retval = UINT64;
         break;
       case 16:
         retval = UINT128;

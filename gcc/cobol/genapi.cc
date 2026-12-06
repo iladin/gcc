@@ -149,7 +149,7 @@ static bool auto_advance_is_AFTER_advancing = 0;
     casts.  For example, main() returns an INT, as do functions that
     return the default RETURN-CODE will have */
 
-#define COBOL_FUNCTION_RETURN_64  LONG
+#define COBOL_FUNCTION_RETURN_64  INT64
 #define COBOL_FUNCTION_RETURN_128 INT128
 
 #define MAX_AFTERS 8
@@ -1817,7 +1817,7 @@ tree_type_from_field_type(cbl_field_t *field, size_t &nbytes)
       case FldLiteralN:
         // Assume a 64-bit signed integer.  This happens for GOBACK STATUS 101,
         // the like
-        retval = LONG;
+        retval = INT64;
         nbytes = 8;
         break;
 
@@ -7804,8 +7804,8 @@ parser_relop_long(cbl_field_t *tgt,
           tgt->name);
     }
 
-  tree tree_a = build_int_cst_type(LONG, avalue);
-  tree tree_b = get_binary_value(bref.field, LONG);
+  tree tree_a = build_int_cst_type(INT64, avalue);
+  tree tree_b = get_binary_value(bref.field, INT64);
   gg_assign(tgt->var_decl_node,
             gg_build_relational_expression(tree_a,
                                            relop,

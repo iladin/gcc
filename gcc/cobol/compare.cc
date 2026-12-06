@@ -368,7 +368,7 @@ type_based_on_digits(int digits, bool signable)
       }
     else if(digits <= 19)
       {
-      retval = LONG;
+      retval = INT64;
       }
     else
       {
@@ -391,7 +391,7 @@ type_based_on_digits(int digits, bool signable)
       }
     else if(digits <= 19)
       {
-      retval = ULONG;
+      retval = UINT64;
       }
     else
       {
@@ -519,7 +519,7 @@ numeric_compare(tree        &left,
       left_rdigits -= next;
       right =   gg_multiply(right,
                             gg_cast(type,
-                                    build_int_cst_type(ULONG,
+                                    build_int_cst_type(UINT64,
                                                        powt[next])));
       }
     while(right_rdigits)

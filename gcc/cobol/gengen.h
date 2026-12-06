@@ -61,6 +61,7 @@
 #define LONG         long_integer_type_node
 #define ULONG        long_unsigned_type_node
 #define LONGLONG     long_long_integer_type_node
+#define INT64        intDI_type_node
 #define UINT64       uint64_type_node
 #define SIZE_T       size_type_node
 #define SIZE_T_P     (build_pointer_type(SIZE_T))

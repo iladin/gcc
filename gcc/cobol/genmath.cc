@@ -457,7 +457,7 @@ largest_binary_term(size_t nA, const cbl_refer_t *A,
       return INT128;
       }
 
-    return LONG;
+    return INT64;
     }
 
   return properties.widest_type;
