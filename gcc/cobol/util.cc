@@ -1006,6 +1006,10 @@ symbol_field_type_update( cbl_field_t *field,
       if( field->data.capacity() == 0 ) {
         static const cbl_field_data_t data = {0, 8, 0, 0, NULL};
         field->data = data;
+        if( candidate == FldPointer ) {
+          // A POINTER is as wide as a target pointer.
+          field->data.capacity(int_size_in_bytes(ptr_type_node));
+        }
         field->attr &= ~size_t(signable_e);
       }
       return true;

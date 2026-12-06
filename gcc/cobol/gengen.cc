@@ -407,10 +407,26 @@ gg_cast(tree type, tree var)
     }
 #endif
 
-  if(    TREE_CODE(type) == INTEGER_TYPE
+  if(    (TREE_CODE(type) == INTEGER_TYPE || TREE_CODE(type) == BITINT_TYPE)
       && TREE_CODE(TREE_TYPE(var)) == REAL_TYPE )
     {
     return gg_trunc(type, var);
+    }
+
+  // Converting between a pointer and an integer of a different width (for
+  // example a 32-bit pointer and a 64-bit integer) has to go through an
+  // integer of pointer width.
+  if(    INTEGRAL_TYPE_P(type)
+      && POINTER_TYPE_P(TREE_TYPE(var))
+      && TYPE_PRECISION(type) != TYPE_PRECISION(TREE_TYPE(var)) )
+    {
+    return fold_convert(type, fold_convert(size_type_node, var));
+    }
+  if(    POINTER_TYPE_P(type)
+      && INTEGRAL_TYPE_P(TREE_TYPE(var))
+      && TYPE_PRECISION(type) != TYPE_PRECISION(TREE_TYPE(var)) )
+    {
+    return fold_convert(type, fold_convert(size_type_node, var));
     }
 
   return fold_convert(type, var);
@@ -534,6 +550,7 @@ gg_show_type(tree type)
       break;
 
     case INTEGER_TYPE:
+    case BITINT_TYPE:
       sprintf(ach,
               "%3" PRId64 "-bit %s INT",
               TREE_INT_CST_LOW(TYPE_SIZE(type)),

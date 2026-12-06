@@ -62,6 +62,7 @@ convert (tree /*type*/, tree /*expr*/)
     case BOOLEAN_TYPE:
       return fold_convert (type, expr);
     case INTEGER_TYPE:
+    case BITINT_TYPE:
       return fold (convert_to_integer (type, expr));
     case POINTER_TYPE:
       return fold (convert_to_pointer (type, expr));
