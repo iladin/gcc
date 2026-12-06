@@ -119,6 +119,8 @@ tree integer_minusone_node;
 tree integer_two_node;
 tree integer_eight_node;
 tree size_t_zero_node;
+tree cobol_int128_type_node;
+tree cobol_uint128_type_node;
 tree int128_zero_node;
 tree int128_five_node;
 tree int128_ten_node;
@@ -1753,8 +1755,30 @@ gg_bswap (tree value)
       break;
 
     case 16:
+      if( TREE_CODE (UINT128) == BITINT_TYPE )
+        {
+        // No __builtin_bswap128 without TImode: swap the two 64-bit halves
+        // and byte-swap each of them.
+        location_t loc = UNKNOWN_LOCATION;
+        tree u = fold_convert_loc (loc, UINT128, value);
+        tree sixty_four = build_int_cst (integer_type_node, 64);
+        tree lo = fold_convert_loc (loc, uint64_type_node, u);
+        tree hi = fold_convert_loc (loc, uint64_type_node,
+                                    fold_build2_loc (loc, RSHIFT_EXPR, UINT128,
+                                                     u, sixty_four));
+        tree bswap64 = builtin_decl_explicit (BUILT_IN_BSWAP64);
+        tree new_hi = fold_convert_loc (loc, UINT128,
+                                build_call_expr_loc (loc, bswap64, 1, lo));
+        tree new_lo = fold_convert_loc (loc, UINT128,
+                                build_call_expr_loc (loc, bswap64, 1, hi));
+        tree swapped = fold_build2_loc (loc, BIT_IOR_EXPR, UINT128,
+                                fold_build2_loc (loc, LSHIFT_EXPR, UINT128,
+                                                 new_hi, sixty_four),
+                                new_lo);
+        return fold_convert_loc (loc, type, swapped);
+        }
       fncode = BUILT_IN_BSWAP128;
-      unsigned_type = unsigned_intTI_type_node;  /* or your UINT128 type */
+      unsigned_type = UINT128;
       break;
 
     default:

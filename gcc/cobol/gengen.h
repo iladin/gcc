@@ -65,8 +65,12 @@
 #define SIZE_T       size_type_node
 #define SIZE_T_P     (build_pointer_type(SIZE_T))
 #define SSIZE_T      ptrdiff_type_node
-#define INT128       intTI_type_node
-#define UINT128      unsigned_intTI_type_node
+// On targets without TImode (e.g. 32-bit x86), 128-bit integers are
+// represented as _BitInt(128); see cobol1.cc.
+extern tree cobol_int128_type_node;
+extern tree cobol_uint128_type_node;
+#define INT128       cobol_int128_type_node
+#define UINT128      cobol_uint128_type_node
 #define FLOAT        float32_type_node
 #define DOUBLE       float64_type_node
 #define LONGDOUBLE   long_double_type_node

@@ -42,6 +42,15 @@ along with GCC; see the file COPYING3.  If not see
 #include "gengen.h"   // This has some GTY(()) markers
 #include "structs.h"  // This has some GTY(()) markers
 
+/* True if the target can represent _BitInt(128), which we use for 128-bit
+   integer arithmetic when there is no TImode.  */
+static bool
+cobol_have_bitint128 ()
+{
+  struct bitint_info info;
+  return targetm.c.bitint_type_info (128, &info);
+}
+
 /*  Required language-dependent contents of a type.
 
     Without it, we get
@@ -159,6 +168,24 @@ create_our_type_nodes_init()
   integer_two_node    = build_int_cst_type(INT, 2);
   integer_eight_node  = build_int_cst_type(INT, 8);
   size_t_zero_node    = build_int_cst_type(SIZE_T,  0);
+  if( targetm.scalar_mode_supported_p (TImode) )
+    {
+    cobol_int128_type_node  = intTI_type_node;
+    cobol_uint128_type_node = unsigned_intTI_type_node;
+    }
+  else if( cobol_have_bitint128 () )
+    {
+    // No native 128-bit integer mode.  Use _BitInt(128), which the middle
+    // end lowers to operations on smaller limbs.
+    cobol_int128_type_node  = build_bitint_type (128, 0);
+    cobol_uint128_type_node = build_bitint_type (128, 1);
+    }
+  else
+    {
+    // Unsupported; cobol_langhook_init reports this with sorry ().
+    cobol_int128_type_node  = intTI_type_node;
+    cobol_uint128_type_node = unsigned_intTI_type_node;
+    }
   int128_zero_node    = build_int_cst_type(INT128,  0);
   int128_five_node    = build_int_cst_type(INT128,  5);
   int128_ten_node     = build_int_cst_type(INT128, 10);
@@ -302,20 +329,27 @@ cobol_langhook_init (void)
                         NULL,
                         ATTR_CONST_NOTHROW_LEAF);
 
-    ftype = build_function_type_list (unsigned_intTI_type_node,
-                                      unsigned_intTI_type_node,
-                                      NULL_TREE);
-    gfc_define_builtin ("__builtin_bswap128",
-                        ftype,
-                        BUILT_IN_BSWAP128,
-                        NULL,
-                        ATTR_CONST_NOTHROW_LEAF);
+    if( targetm.scalar_mode_supported_p (TImode) )
+      {
+      ftype = build_function_type_list (unsigned_intTI_type_node,
+                                        unsigned_intTI_type_node,
+                                        NULL_TREE);
+      gfc_define_builtin ("__builtin_bswap128",
+                          ftype,
+                          BUILT_IN_BSWAP128,
+                          NULL,
+                          ATTR_CONST_NOTHROW_LEAF);
+      }
 
 
     build_common_builtin_nodes ();
 
     // Make sure this is a supported configuration.
-    if( !targetm.scalar_mode_supported_p (TImode) || !float128_type_node )
+    // 128-bit integers can be emulated with _BitInt(128) when the target
+    // lacks TImode, but a 128-bit floating-point type is required.
+    if( !float128_type_node
+        || ( !targetm.scalar_mode_supported_p (TImode)
+             && !cobol_have_bitint128 () ) )
       {
       sorry ("COBOL requires a 64-bit configuration");
       }

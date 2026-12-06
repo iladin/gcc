@@ -30,6 +30,13 @@
 #ifndef LIBGCOBOL_H_
 #define LIBGCOBOL_H_
 
+#ifdef __SIZEOF_INT128__
+typedef unsigned __int128 uint128;
+typedef uint128 uint128_s;
+#else
+#include "int128.h"
+#endif
+
 /*  Many of the routines declared here are called from the gcc/cobol code by
     means of explicit GENERIC calls, which is why they are defined as external
     "C".  Because there is no mechanism for checking the definitions, the caller

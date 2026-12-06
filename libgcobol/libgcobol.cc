@@ -196,7 +196,7 @@ store_unaligned(void *p, T value)
 static __int128
 signed_int128_max()
   {
-  unsigned __int128 value = ~static_cast<unsigned __int128>(0);
+  uint128 value = ~static_cast<uint128>(0);
   value >>= 1;
   return static_cast<__int128>(value);
   }
@@ -882,7 +882,7 @@ __int128
 native_to_binary_unsigned(const void *psource,
                                 int   capacity)
   {
-  unsigned __int128 result = 0;
+  uint128 result = 0;
   switch(capacity)
     {
     case 1:
@@ -898,7 +898,7 @@ native_to_binary_unsigned(const void *psource,
       result = load_unaligned<uint64_t>(psource);
       break;
     case 16:
-      result = load_unaligned<unsigned __int128>(psource);
+      result = load_unaligned<uint128>(psource);
       break;
     default:
       abort();
@@ -914,7 +914,7 @@ big_endian_to_binary_unsigned(const void *psource,
   // This subroutine takes an unsigned big-endian value of "capacity" bytes and
   // converts it to an INT128.
 
-  unsigned __int128 retval = 0 ;
+  uint128 retval = 0 ;
 
   switch(capacity)
     {
@@ -958,7 +958,7 @@ big_endian_to_binary_unsigned(const void *psource,
       }
     case 16:
       {
-      unsigned __int128 v;
+      uint128 v;
       memcpy(&v, psource, sizeof(v));
       #if COBOL_LITTLE_ENDIAN
       v = __builtin_bswap128(v);
@@ -974,7 +974,7 @@ static __int128
 big_endian_to_binary_signed(const void *psource, int capacity)
   {
   __int128 retval;
-  unsigned __int128 u = big_endian_to_binary_unsigned(psource, capacity);
+  uint128 u = big_endian_to_binary_unsigned(psource, capacity);
 
   switch (capacity)
     {
@@ -985,13 +985,13 @@ big_endian_to_binary_signed(const void *psource, int capacity)
       {
       int bits = capacity * 8;
 
-      unsigned __int128 sign_bit =
-          (static_cast<unsigned __int128>(1)) << (bits - 1);
+      uint128 sign_bit =
+          (static_cast<uint128>(1)) << (bits - 1);
 
       if(u & sign_bit)
         {
-        unsigned __int128 extension =
-            (~static_cast<unsigned __int128>(0)) << bits;
+        uint128 extension =
+            (~static_cast<uint128>(0)) << bits;
 
         u |= extension;
         }
@@ -1330,7 +1330,7 @@ get_init_value(cblc_field_t *field)
   else
     {
     int rdigits;
-    retval = get_binary_value_local(&rdigits,
+    retval = (decltype(retval))get_binary_value_local(&rdigits,
                                     field,
                                     field->data,
                                     field->capacity
@@ -1611,7 +1611,7 @@ binary_to_big_endian(unsigned char *dest,
     }
   else
     {
-    unsigned __int128 uvalue = static_cast<unsigned __int128>(value);
+    uint128 uvalue = static_cast<uint128>(value);
     switch(bytes)
       {
       case 1:
@@ -1646,11 +1646,11 @@ binary_to_big_endian(unsigned char *dest,
         }
       default:
         {
-        unsigned __int128 v = uvalue;
+        uint128 v = uvalue;
         #if COBOL_LITTLE_ENDIAN
         v = __builtin_bswap128(v);
         #endif
-        store_unaligned<unsigned __int128>(dest, v);
+        store_unaligned<uint128>(dest, v);
         break;
         }
       }
@@ -1688,7 +1688,7 @@ binary_to_native_binary(void      *dest,
     }
   else
     {
-    unsigned __int128 uvalue = static_cast<unsigned __int128>(value);
+    uint128 uvalue = static_cast<uint128>(value);
     switch(bytes)
       {
       case 1:
@@ -1704,7 +1704,7 @@ binary_to_native_binary(void      *dest,
         store_unaligned<uint64_t>(dest, static_cast<uint64_t>(uvalue));
         break;
       case 16:
-        store_unaligned<unsigned __int128>(dest, uvalue);
+        store_unaligned<uint128>(dest, uvalue);
         break;
       default:
         abort();
@@ -4401,7 +4401,7 @@ get_float128( const cblc_field_t *field,
       switch(field->capacity)
         {
         case 16:
-          retval = i128;
+          retval = (decltype(retval))i128;
           break;
         case 8:
           retval = i64;
@@ -4422,7 +4422,7 @@ get_float128( const cblc_field_t *field,
       switch(field->capacity)
         {
         case 16:
-          retval = i128;
+          retval = (decltype(retval))i128;
           break;
         case 8:
           retval = u64;
@@ -5263,7 +5263,7 @@ __gg__compare_2(cblc_field_t  *left_side,
           left_value =
             __gg__float128_from_location(left_side, left_location);
 
-          right_value = get_binary_value_local( &rdecimals,
+          right_value = (decltype(right_value))get_binary_value_local( &rdecimals,
                                                 right_side,
                                                 right_location,
                                                 right_length);
@@ -5287,7 +5287,7 @@ __gg__compare_2(cblc_field_t  *left_side,
 
         if( left_address_of )
           {
-          left_value = (__int128)left_location;
+          left_value = (__int128)(intptr_t)left_location;
           ldecimals = 0;
           }
         else
@@ -5299,7 +5299,7 @@ __gg__compare_2(cblc_field_t  *left_side,
           }
         if( right_address_of )
           {
-          right_value = (__int128)right_location;
+          right_value = (__int128)(intptr_t)right_location;
           rdecimals = 0;
           }
         else
@@ -8736,7 +8736,7 @@ float128_to_location( cblc_field_t   *tgt,
 
         if( digits )
           {
-          maximum = __gg__power_of_ten(digits);
+          maximum = (decltype(maximum))__gg__power_of_ten(digits);
           }
 
         // When digits is zero, this is a binary value without a PICTURE
@@ -8828,11 +8828,11 @@ __gg__bitop(cblc_field_t *a,
       break;
 
     case bit_on_op:       // true if any bitmask bit is on
-      retval = bitmask & value;
+      retval = (bool)(bitmask & value);
       break;
 
     case bit_off_op:      // true if any bitmask bit is off
-      retval = bitmask & ~value;
+      retval = (bool)(bitmask & ~value);
       break;
 
     default:
@@ -8921,13 +8921,13 @@ __gg__onetime_initialization( )
     }
   if( cobol_target_big_endian() ) // cppcheck-suppress knownConditionTrueFalse
     {
-    __gg__data_upsi_0[1] = (value>>0) & 0xFF;
-    __gg__data_upsi_0[0] = (value>>8) & 0xFF;
+    __gg__data_upsi_0[1] = (unsigned char)((value>>0) & 0xFF);
+    __gg__data_upsi_0[0] = (unsigned char)((value>>8) & 0xFF);
     }
   else
     {
-    __gg__data_upsi_0[0] = (value>>0) & 0xFF;
-    __gg__data_upsi_0[1] = (value>>8) & 0xFF;
+    __gg__data_upsi_0[0] = (unsigned char)((value>>0) & 0xFF);
+    __gg__data_upsi_0[1] = (unsigned char)((value>>8) & 0xFF);
     }
   }
 
@@ -9558,8 +9558,8 @@ __gg__get_argv( cblc_field_t *dest,
     size_t nbytes;
     char *converted = __gg__miconverter(__gg__console_encoding,
                                         dest->encoding,
-                                        stashed_argv[N],
-                                        strlen(stashed_argv[N]),
+                                        stashed_argv[(size_t)N],
+                                        strlen(stashed_argv[(size_t)N]),
                                         &nbytes );
     __gg__adjust_dest_size(dest, nbytes);
     __gg__field_from_string(dest, dest_offset, dest_length, converted, nbytes);
@@ -10653,7 +10653,7 @@ __gg__adjust_dest_size(cblc_field_t *dest, size_t ncount)
     {
     // Make sure at least one byte is allocated; some routines get upset when
     // dest->data is NULL even when dest->capacity is zero.
-    size_t alloc_size = std::max(1UL, ncount);
+    size_t alloc_size = std::max((size_t)1, ncount);
     if( dest->allocated < alloc_size )
       {
       dest->allocated = alloc_size;
@@ -10906,7 +10906,7 @@ __gg__float32_from_int128(cblc_field_t *destination,
                           int *size_error)
   {
   int rdigits;
-  GCOB_FP128 value = get_binary_value_local( &rdigits,
+  GCOB_FP128 value = (GCOB_FP128)get_binary_value_local( &rdigits,
                                             source,
                                             source->data + source_offset,
                                             source->capacity);
@@ -10947,7 +10947,7 @@ __gg__float64_from_int128(cblc_field_t *destination,
     *size_error = 0;
     }
   int rdigits;
-  GCOB_FP128 value = get_binary_value_local( &rdigits,
+  GCOB_FP128 value = (GCOB_FP128)get_binary_value_local( &rdigits,
                                             source,
                                             source->data + source_offset,
                                             source->capacity);
@@ -10970,7 +10970,7 @@ __gg__float128_from_int128(cblc_field_t *destination,
   {
   if(size_error) *size_error = 0;
   int rdigits;
-  GCOB_FP128 value = get_binary_value_local( &rdigits,
+  GCOB_FP128 value = (GCOB_FP128)get_binary_value_local( &rdigits,
                                             source,
                                             source->data + source_offset,
                                             source->capacity);
@@ -11097,7 +11097,7 @@ __gg__display_int128(__int128 value)
 
   while(value)
     {
-    *--p = value%10 + '0';
+    *--p = (char)(value%10) + '0';
     value /= 10;
     }
   if( is_negative )
@@ -12044,7 +12044,7 @@ __gg__sleep(cblc_field_t *field, size_t offset, size_t size)
                                            field,
                                            field->data + offset,
                                            size);
-  double delay = (double)value / __gg__power_of_ten(rdigits);
+  double delay = (double)value / (double)__gg__power_of_ten(rdigits);
   if( delay < 0 )
     {
     exception_raise(ec_continue_less_than_zero);
@@ -12083,7 +12083,7 @@ __gg__deallocate( cblc_field_t *target,
     {
     // Target is a pointer.  Free the data location
     int rdigits;
-    size_t addrv =  get_binary_value_local(&rdigits,
+    size_t addrv =  (size_t)get_binary_value_local(&rdigits,
                                                target,
                                                target->data + offset,
                                                sizeof(void *));
@@ -12190,8 +12190,8 @@ __gg__allocate( cblc_field_t       *first,
                                                     first,
                                                     first->data + first_offset,
                                                     sizeof(void *));
-    tsize = std::max(0L, tsize);
-    size_t pof10 = __gg__power_of_ten(rdigits);
+    tsize = std::max((ssize_t)0, tsize);
+    size_t pof10 = (size_t)__gg__power_of_ten(rdigits);
 
     // If there are any non-zero digits to the right of the decimal point,
     // increment the units place:
@@ -13080,7 +13080,7 @@ __gg__show_int128(__int128 val)
   int index = 0;
   while(val)
     {
-    ach[index++] = '0' + val % 10;
+    ach[index++] = '0' + (int)(val % 10);
     val /= 10;
     }
   ach[index++] = '\0';
@@ -13253,7 +13253,7 @@ __gg__compare_string_1a(
       length_left -= length;
       while( length_left )
         {
-        size_t this_time = std::min(1024UL, length_left);
+        size_t this_time = std::min((size_t)1024, length_left);
         result = memcmp(left, ascii_1024, this_time);
         if( result )
           {
@@ -13271,7 +13271,7 @@ __gg__compare_string_1a(
       length_right -= length;
       while( length_right )
         {
-        size_t this_time = std::min(1024UL, length_right);
+        size_t this_time = std::min((size_t)1024, length_right);
         result = memcmp(ascii_1024, right, this_time);
         if( result )
           {
@@ -13310,7 +13310,7 @@ __gg__compare_string_1e(
       length_left -= length;
       while( length_left )
         {
-        size_t this_time = std::min(1024UL, length_left);
+        size_t this_time = std::min((size_t)1024, length_left);
         result = memcmp(left, ebcdic_1024, this_time);
         if( result )
           {
@@ -13328,7 +13328,7 @@ __gg__compare_string_1e(
       length_right -= length;
       while( length_right )
         {
-        size_t this_time = std::min(1024UL, length_right);
+        size_t this_time = std::min((size_t)1024, length_right);
         result = memcmp(ebcdic_1024, right, this_time);
         if( result )
           {
@@ -14184,7 +14184,7 @@ __gg__prohibited(const cblc_field_t *field, __int128 value)
   // Convert value to a stream of "digits", low-order first.
   while(value)
     {
-    ach[index++] = value % 10;
+    ach[index++] = (char)(value % 10);
     value /= 10;
     }
   if( index <= field->digits )

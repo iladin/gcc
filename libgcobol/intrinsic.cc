@@ -458,7 +458,7 @@ get_value_as_double_from_qualified_field( const cblc_field_t *input,
       break;
 
     default:
-      retval = __gg__int128_from_qualified_field(val128,
+      retval = (double)__gg__int128_from_qualified_field(val128,
                                                  input,
                                                  input_o,
                                                  input_s);
@@ -5156,7 +5156,7 @@ __gg__highest_algebraic(cblc_field_t *dest,
     }
   __gg__int128_to_field(dest,
                         result,
-                        result_rdigits,
+                        (int)result_rdigits,
                         truncation_e,
                         NULL);
   }
@@ -5220,7 +5220,7 @@ __gg__lowest_algebraic( cblc_field_t *dest,
     }
   __gg__int128_to_field(dest,
                         result,
-                        result_rdigits,
+                        (int)result_rdigits,
                         truncation_e,
                         NULL);
   }

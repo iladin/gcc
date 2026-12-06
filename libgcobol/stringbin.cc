@@ -210,8 +210,8 @@ binary_to_string( char          *result,
                   __int128       signed_value,
                   unsigned char  zero )
   {
-  unsigned __int128 value
-    = static_cast<unsigned __int128>(signed_value);
+  uint128 value
+    = static_cast<uint128>(signed_value);
 
   if( signed_value < 0 )
     {
@@ -223,8 +223,8 @@ binary_to_string( char          *result,
 
   if( digits < 39 )
     {
-    unsigned __int128 mask
-      = static_cast<unsigned __int128>(__gg__power_of_ten(digits));
+    uint128 mask
+      = static_cast<uint128>(__gg__power_of_ten(digits));
 
     overflow = value >= mask;
 
@@ -425,11 +425,11 @@ uint64_to_packed( unsigned char *result,
 static inline void
 moderate_uint128_to_packed( unsigned char     *result,
                             int                bytes,
-                            unsigned __int128  value )
+                            uint128  value )
   {
   unsigned char *d = result + bytes;
 
-  /* GCC expands division of an unsigned __int128 by the constant 100 inline.
+  /* GCC expands division of an uint128 by the constant 100 inline.
      For moderately wide values, peeling a few pairs this way is faster than
      invoking the general 128-bit division helper for a large divisor. */
   while( d > result && value >> 64 )
@@ -447,7 +447,7 @@ moderate_uint128_to_packed( unsigned char     *result,
 static inline void
 large_uint128_to_packed( unsigned char     *result,
                          int                bytes,
-                         unsigned __int128  value )
+                         uint128  value )
   {
   static const uint64_t ten_to_18 = 1000000000000000000ULL;
   static const uint64_t ten_to_19 = 10000000000000000000ULL;
@@ -491,8 +491,8 @@ __gg__binary_to_packed( unsigned char *result,
   /* The caller supplies a positive value.  For a signable item, it has
      already multiplied the magnitude by ten to reserve the low nybble for
      the sign. */
-  unsigned __int128 magnitude
-    = static_cast<unsigned __int128>(value);
+  uint128 magnitude
+    = static_cast<uint128>(value);
   int bytes = (digits+1)/2;
 
   if( (magnitude >> 64) == 0 )
@@ -504,8 +504,8 @@ __gg__binary_to_packed( unsigned char *result,
     /* This threshold is a performance choice, not a numeric boundary.  Below
        10^27, peeling a small number of pairs is faster on current GCC targets.
        At and above it, the single 10^19 split is faster. */
-    static const unsigned __int128 ten_to_27
-      =   static_cast<unsigned __int128>(10000000000000ULL)
+    static const uint128 ten_to_27
+      =   static_cast<uint128>(10000000000000ULL)
         * 100000000000000ULL;
 
     if( magnitude < ten_to_27 )
@@ -605,7 +605,7 @@ packed_bytes_to_uint64( const unsigned char *p,
   return value;
   }
 
-static inline unsigned __int128
+static inline uint128
 packed_bytes_to_uint128( const unsigned char *p,
                          int                  nplaces )
   {
@@ -635,7 +635,7 @@ packed_bytes_to_uint128( const unsigned char *p,
      portion; split that portion into one byte and nine bytes. */
   static const uint64_t ten_to_18 = 1000000000000000000ULL;
   int high_places = nplaces - 9;
-  unsigned __int128 high;
+  uint128 high;
 
   if( high_places <= 9 )
     {
@@ -643,7 +643,7 @@ packed_bytes_to_uint128( const unsigned char *p,
     }
   else
     {
-    high =   static_cast<unsigned __int128>(__gg__dp2bin[p[0]]) * ten_to_18
+    high =   static_cast<uint128>(__gg__dp2bin[p[0]]) * ten_to_18
            + packed_bytes_to_uint64(p+1, 9);
     }
 
@@ -659,7 +659,7 @@ __gg__packed_to_binary( const unsigned char *psz,
   // Check to see if the final nybble is a sign bit:
   unsigned int sign = psz[nplaces-1] & 0x0F;
   bool signable = sign >= 0x0A;
-  unsigned __int128 magnitude;
+  uint128 magnitude;
 
   if( signable )
     {

@@ -14806,7 +14806,7 @@ build_temporaryN(int N)
   tree parent = null_pointer_node;       //  CHAR_P,  "parent",
   tree occurs_lower = build_int_cst_type(SIZE_T, 0); //  SIZE_T,  "occurs_lower",
   tree occurs_upper = build_int_cst_type(SIZE_T, 0); //  SIZE_T,  "occurs_upper");
-  tree attr = build_int_cst_type(SIZE_T, intermediate_e);         //  SIZE_T,  "attr",
+  tree attr = build_int_cst_type(UINT64, intermediate_e);         //  SIZE_T,  "attr",
   tree type = build_int_cst_type(SCHAR, FldNumericBin5);         //  SCHAR,   "type",
   tree level = build_int_cst_type(SCHAR, 0);        //  SCHAR,   "level",
   tree digits = build_int_cst_type(SCHAR, 0);       //  SCHAR,   "digits",
@@ -15417,13 +15417,13 @@ parser_field_attr_set(const cbl_field_t *tgt,
     {
     gg_assign(member(tgt, "attr"),
               gg_bitwise_or(member(tgt, "attr"),
-                            build_int_cst_type(SIZE_T, attr)));
+                            build_int_cst_type(UINT64, attr)));
     }
   else
     {
     gg_assign(member(tgt, "attr"),
               gg_bitwise_and(member(tgt, "attr"),
-                             build_int_cst_type(SIZE_T, ~attr)));
+                             build_int_cst_type(UINT64, ~attr)));
     }
   }
 

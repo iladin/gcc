@@ -391,7 +391,7 @@ __gg__process_compute_error(int compute_error)
     }
   }
 
-typedef unsigned __int128 uint128;
+
 
 /*
  * int256 is deliberately represented as logical 64-bit limbs, not as a

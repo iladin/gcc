@@ -176,7 +176,7 @@ AC_CACHE_CHECK([whether __int128 is supported], [libgcobol_cv_have_int128],
     libgcobol_cv_have_int128=no
 ])])
 
-AM_CONDITIONAL(BUILD_LIBGCOBOL, [test "x$use_libgcobol" = xyes && test "x$libgcobol_cv_have_int128" = xyes])
+AM_CONDITIONAL(BUILD_LIBGCOBOL, [test "x$use_libgcobol" = xyes])
 
 # Check if functions are available in libc before adding extra libs.
 AC_SEARCH_LIBS([malloc], [c])
@@ -270,7 +270,7 @@ AC_ARG_WITH([target-libxml2-lib],
 [AS_HELP_STRING([--with-target-libxml2-lib=PATHLIST],
 		[specify directories for installed libxml2 library])])
 
-if test "x$use_libgcobol" = xyes && test "x$libgcobol_cv_have_int128" = xyes; then
+if test "x$use_libgcobol" = xyes; then
   AC_MSG_CHECKING([for libxml2])
   if test "x$with_target_libxml2$with_target_libxml2_include$with_target_libxml2_lib" = x; then
     dnl no libxml2 options, assuming libxml2 in default locations

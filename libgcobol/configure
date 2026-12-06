@@ -17538,7 +17538,7 @@ fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libgcobol_cv_have_int128" >&5
 $as_echo "$libgcobol_cv_have_int128" >&6; }
 
- if test "x$use_libgcobol" = xyes && test "x$libgcobol_cv_have_int128" = xyes; then
+ if test "x$use_libgcobol" = xyes; then
   BUILD_LIBGCOBOL_TRUE=
   BUILD_LIBGCOBOL_FALSE='#'
 else
@@ -17954,7 +17954,7 @@ if test "${with_target_libxml2_lib+set}" = set; then :
 fi
 
 
-if test "x$use_libgcobol" = xyes && test "x$libgcobol_cv_have_int128" = xyes; then
+if test "x$use_libgcobol" = xyes; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: checking for libxml2" >&5
 $as_echo_n "checking for libxml2... " >&6; }
   if test "x$with_target_libxml2$with_target_libxml2_include$with_target_libxml2_lib" = x; then

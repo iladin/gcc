@@ -2918,7 +2918,7 @@ attribute_bit_clear(const struct cbl_field_t *var, cbl_field_attr_t bits)
   {
   gg_assign(  member(var, "attr"),
               gg_bitwise_and( member(var, "attr"),
-                              gg_bitwise_not( build_int_cst_type(SIZE_T,
+                              gg_bitwise_not( build_int_cst_type(UINT64,
                                                                  bits))));
   }
 
@@ -2926,7 +2926,7 @@ tree
 attribute_bit_get(const struct cbl_field_t *var, cbl_field_attr_t bits)
   {
   tree retval = gg_bitwise_and( member(var, "attr"),
-                                build_int_cst_type(SIZE_T, bits) );
+                                build_int_cst_type(UINT64, bits) );
   return retval;
   }
 
@@ -2935,7 +2935,7 @@ attribute_bit_set(const struct cbl_field_t *var, cbl_field_attr_t bits)
   {
   gg_assign(  member(var, "attr"),
               gg_bitwise_or(member(var, "attr"),
-                            build_int_cst_type(SIZE_T, bits)));
+                            build_int_cst_type(UINT64, bits)));
   }
 
 tree

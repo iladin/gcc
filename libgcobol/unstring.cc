@@ -203,7 +203,7 @@ __gg__string_1(const size_t integers[], const cblc_referlet_t *ref)
                                               ref[INDEX_OF_POINTER].field,
                                               ref[INDEX_OF_POINTER].offset,
                                               ref[INDEX_OF_POINTER].size);
-    if( p < 1 || static_cast<unsigned __int128>(p) > dest_length )
+    if( p < 1 || static_cast<uint128>(p) > dest_length )
       {
       overflow = 1;
       }
@@ -418,7 +418,7 @@ __gg__string_24(const size_t integers[], const cblc_referlet_t *ref)
                                               ref[INDEX_OF_POINTER].field,
                                               ref[INDEX_OF_POINTER].offset,
                                               ref[INDEX_OF_POINTER].size);
-    if( p < 1 || static_cast<unsigned __int128>(p) > dest_length )
+    if( p < 1 || static_cast<uint128>(p) > dest_length )
       {
       overflow = 1;
       }
@@ -638,7 +638,7 @@ unstring_fixed( const cblc_referlet_t *id2,
                                                     id7_o,
                                                     id7_s);
     if(    p < 1
-        || static_cast<unsigned __int128>(p)
+        || static_cast<uint128>(p)
                                       > std::numeric_limits<size_t>::max() )
       {
       // No characters were examined; leave all operands unchanged.
