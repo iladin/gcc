@@ -1,0 +1,70 @@
+PROMPT FOR AN AI AGENT WITH ACCESS TO A SOLARIS SPARC MACHINE
+
+Context
+-------
+This branch is an LLM-assisted MVP of 32-bit support for gcobol (the GCC COBOL
+front end) and libgcobol. It is based on Jakub Jelinek's WIP patch in GCC
+PR119595, rebased onto GCC master 8ec9415a039. It is NOT for upstream as is;
+GCC's AI policy applies, and a human must review and rewrite anything sent to
+gcc-patches. Never post to gcc-patches, gcc@ or GCC Bugzilla yourself.
+
+The goal is to evaluate gcobol as a replacement for Micro Focus COBOL 5.1
+Server Express on Solaris SPARC, as a move to an open-source stack.
+
+Results on x86_64-linux (check-cobol, before this note):
+  unix      8358 expected passes
+  unix/-m32 8340 expected passes, 6 unsupported (a 64-bit-only test)
+  Only failure on both: Simple_ENVIRONMENT-NAME_with_exception, which
+  needs $USER set in the environment.
+
+Design in brief
+---------------
+- Front end (gcc/cobol): if the target has no TImode, INT128/UINT128 are
+  _BitInt(128) (gengen.h, cobol1.cc). This needs the target to implement
+  TARGET_C_BITINT_TYPE_INFO. Otherwise cobol1.cc issues a sorry().
+- libgcobol (C++): without __int128, int128.h supplies gcob_int128/uint128,
+  a two-word class with `#define __int128 gcob_int128`. Word order follows
+  __BYTE_ORDER__, so it should be right on big-endian SPARC, but this is
+  untested.
+- 8-byte data uses INT64/UINT64, not long. POINTER is the target pointer
+  size. libgcobol is built per multilib (multilib.am).
+- Commit "libgcobol: Fix ACCEPT FROM TIME on targets with 32-bit time_t" is
+  independent of the port and also applies to plain master.
+
+What to do on SPARC
+-------------------
+1. Report `uname -a`, `isainfo -v`, and the host compiler and binutils (gas or
+   Solaris as, GNU ld or Solaris ld). Use a GCC >= 13 as the bootstrap
+   compiler; gcobol needs C++17.
+2. Configure out of tree, e.g. for sparcv9 (64-bit, the main target):
+     ../gcc/configure --prefix=$HOME/gcobol-inst \
+       --enable-languages=c,c++,cobol --enable-libgcobol \
+       --disable-bootstrap --with-gnu-as --with-gnu-ld   (adjust to toolchain)
+   libgcobol/configure.tgt has NO sparc/solaris entry yet, so
+   --enable-libgcobol is required. If it builds and tests well, add
+   `sparc*-*-solaris2*) LIBGCOBOL_SUPPORTED=yes ;;` in its own commit.
+3. Build with `gmake -j$(psrinfo | wc -l)`. Record the first error verbatim if
+   it fails, fix it if you can, and commit each fix separately with a
+   description of the problem.
+4. Run `gmake check-cobol` (set USER first). For multilib, add
+   RUNTESTFLAGS="--target_board=unix\{,-m32\}" (or -m64, whichever is not the
+   default). Save gcc/testsuite/cobol/cobol.sum and cobol.log.
+5. Expectations:
+   - 64-bit sparcv9 has TImode and IEEE quad TFmode, so it should take the
+     native __int128 path. The main new risk is big-endian: COMP/BINARY,
+     COMP-5, POINTER display and bswap paths were only tested on little-endian.
+   - 32-bit SPARC has no TImode and, as of Dec 2026, no _BitInt support in the
+     SPARC back end, so cobol1.cc should sorry(). Supporting it would mean
+     implementing TARGET_C_BITINT_TYPE_INFO for SPARC (see the i386 and
+     aarch64 versions). Treat that as a separate, larger task, and report
+     rather than attempt it unless asked.
+   - Expected-output files that print pointers have -ilp32.out variants
+     selected with `{ target ilp32 }`; check that they match on SPARC too.
+6. Group failures by root cause, not by test. For each cause give: one example
+   test, the actual vs expected output, and the suspected code location.
+7. Also test a few small programs in the style of Micro Focus Server Express
+   (COMP-3 arithmetic, COMP-5, CALL with BY REFERENCE/VALUE, line sequential
+   and indexed files) and note any dialect gaps (-dialect mf).
+8. Commit fixes on this branch and push. Put results in a short summary
+   (pass/fail counts per board, causes, what you fixed, what is left). Do not
+   name any company or employer in commits, notes or summaries.
