@@ -1,0 +1,98 @@
+# Builds gcobol from this ref (cobol front end only) and runs every
+# reproducer under .github/gcobol-bugs/*/check.sh.  A check exits non-zero
+# while its bug is present, so the run is red before the fix and green after.
+name: gcobol-repro
+
+on:
+  push:
+    branches: ['gcobol/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CCACHE_DIR: ${{ github.workspace }}/../ccache
+  CCACHE_BASEDIR: ${{ github.workspace }}
+  CCACHE_NOHASHDIR: 'true'
+  CCACHE_COMPILERCHECK: content
+  CCACHE_MAXSIZE: 3G
+  PREFIX: ${{ github.workspace }}/../inst
+
+jobs:
+  repro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Find reproducers
+        id: has
+        run: |
+          if ls .github/gcobol-bugs/*/check.sh >/dev/null 2>&1; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "base=$(cat gcc/BASE-VER)" >> "$GITHUB_OUTPUT"
+            ls .github/gcobol-bugs/
+          else
+            echo "No .github/gcobol-bugs/*/check.sh on this ref; nothing to do."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install build dependencies
+        if: steps.has.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgmp-dev libmpfr-dev libmpc-dev flex bison ccache
+
+      - name: Restore ccache
+        if: steps.has.outputs.run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ steps.has.outputs.base }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ steps.has.outputs.base }}-${{ github.ref_name }}-
+            ccache-${{ steps.has.outputs.base }}-
+
+      - name: Build gcobol (cobol only, no bootstrap)
+        if: steps.has.outputs.run == 'true'
+        run: |
+          mkdir -p ../build && cd ../build
+          export CC="ccache gcc" CXX="ccache g++"
+          "$GITHUB_WORKSPACE/configure" --prefix="$PREFIX" \
+            --enable-languages=cobol --disable-bootstrap --disable-multilib \
+            --disable-nls --disable-libsanitizer --disable-libgomp \
+            --disable-libitm --disable-libvtv --disable-libssp \
+            --disable-libstdcxx-pch > configure.log 2>&1 || { tail -50 configure.log; exit 1; }
+          make -j"$(nproc)" > make.log 2>&1 || { tail -100 make.log; exit 1; }
+          make install > install.log 2>&1 || { tail -50 install.log; exit 1; }
+          ccache -s
+
+      - name: Save ccache
+        if: always() && steps.has.outputs.run == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ steps.has.outputs.base }}-${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Run reproducers
+        if: steps.has.outputs.run == 'true'
+        run: |
+          export PATH="$PREFIX/bin:$PATH"
+          export LD_LIBRARY_PATH="$PREFIX/lib64:$PREFIX/lib"
+          gcobol --version | head -1
+          status=0
+          for check in .github/gcobol-bugs/*/check.sh; do
+            dir=$(dirname "$check")
+            echo "::group::$dir"
+            if (cd "$dir" && bash ./check.sh); then
+              echo "PASS: $dir"
+            else
+              echo "::error::FAIL: $dir (bug still present)"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
