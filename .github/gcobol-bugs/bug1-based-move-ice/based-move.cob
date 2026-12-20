@@ -1,0 +1,9 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R BASED.
+          02 F BINARY-LONG.
+       PROCEDURE DIVISION.
+           MOVE 0 TO F
+           GOBACK.
