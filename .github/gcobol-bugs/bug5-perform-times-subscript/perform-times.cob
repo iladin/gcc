@@ -1,0 +1,12 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ICE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T.
+          05 N PIC 9 OCCURS 3 VALUE 2.
+       01 I PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+           PERFORM N(I) TIMES
+               DISPLAY "X"
+           END-PERFORM
+           STOP RUN.
