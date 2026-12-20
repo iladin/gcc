@@ -485,9 +485,8 @@ __gg__binary_to_packed( unsigned char *result,
   memcpy(result, combined_string, length);
   }
 
-extern "C"
-__int128
-__gg__numeric_display_to_binary(unsigned char *signp,
+static __int128
+numeric_display_to_binary_general(unsigned char *signp,
                           const unsigned char *pdigits,
                                 int            ndigits,
                                 cbl_encoding_t encoding)
@@ -717,6 +716,94 @@ __gg__numeric_display_to_binary(unsigned char *signp,
 
   // Replace the original sign byte:
   charmap->putch(sign_byte, signp, (size_t)0);
+  return retval;
+  }
+
+/*  Tables giving the value of a NumericDisplay byte in a single-byte
+    encoding.  As in numeric_display_to_binary_general, characters that are
+    not digits (and not ASCII internal-negative digits) count as zero.  */
+struct nd_digit_tables
+  {
+  uint8_t ascii[256];
+  uint8_t ebcdic[256];
+  nd_digit_tables()
+    {
+    for( int i=0; i<256; i++ )
+      {
+      int zone  = i & 0xF0;
+      int digit = i & 0x0F;
+      ascii[i]  = ((zone == 0x30 || zone == 0x70) && digit <= 9) ? digit : 0;
+      ebcdic[i] = (zone == 0xF0 && digit <= 9) ? digit : 0;
+      }
+    }
+  };
+
+extern "C"
+__int128
+__gg__numeric_display_to_binary(unsigned char *signp,
+                          const unsigned char *pdigits,
+                                int            ndigits,
+                                cbl_encoding_t encoding)
+  {
+  /*  This is called for every NumericDisplay operand that is not converted
+      inline, so it is hot.  For single-byte encodings, read the digits
+      directly.  The general routine fetches each character through
+      charmap_t::getch(), whose memcpy() has a run-time length, and it writes
+      the sign byte twice; that made arithmetic on USAGE DISPLAY items about
+      twice as slow as in GCC 15.  The result is the same, and the sign byte
+      is not modified.  */
+  charmap_t *charmap = __gg__get_charmap(encoding);
+  if( charmap->stride() != 1 || ndigits <= 0 || ndigits > 64 )
+    {
+    return numeric_display_to_binary_general(signp, pdigits, ndigits,
+                                             encoding);
+    }
+
+  static const nd_digit_tables tables;
+  static const uint64_t powers_of_ten[19] =
+    {
+    1ULL, 10ULL, 100ULL, 1000ULL, 10000ULL, 100000ULL, 1000000ULL,
+    10000000ULL, 100000000ULL, 1000000000ULL, 10000000000ULL,
+    100000000000ULL, 1000000000000ULL, 10000000000000ULL,
+    100000000000000ULL, 1000000000000000ULL, 10000000000000000ULL,
+    100000000000000000ULL, 1000000000000000000ULL,
+    };
+
+  bool is_ebcdic = charmap->is_like_ebcdic();
+  cbl_char_t minus = charmap->mapped_character(ascii_minus);
+  unsigned char sign_byte = *signp;
+
+  bool is_negative =    sign_byte == minus
+                     || (sign_byte & 0xF0) == (is_ebcdic ? 0xD0 : 0x70);
+
+  const uint8_t *mapper = is_ebcdic ? tables.ebcdic : tables.ascii;
+
+  // An EBCDIC internal sign is a digit whose zone is 0xC0 or 0xD0 rather than
+  // 0xF0.  (ASCII internal-negative digits are already in the table.)
+  const unsigned char *ebcdic_sign = is_ebcdic ? signp : NULL;
+
+  __int128 retval = 0;
+  int i = 0;
+  while( i < ndigits )
+    {
+    int n = ndigits - i < 18 ? ndigits - i : 18;
+    uint64_t chunk = 0;
+    for( int j=0; j<n; j++, i++ )
+      {
+      unsigned char ch = pdigits[i];
+      if( pdigits + i == ebcdic_sign )
+        {
+        ch |= 0xF0;
+        }
+      chunk = chunk * 10 + mapper[ch];
+      }
+    retval = retval * powers_of_ten[n] + chunk;
+    }
+
+  if( is_negative )
+    {
+    retval = -retval;
+    }
   return retval;
   }
 
