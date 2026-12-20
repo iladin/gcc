@@ -9319,10 +9319,6 @@ parser_perform_inline_times(struct cbl_perform_tgt_t *tgt,
 
   gcc_assert(tgt);
   cbl_field_t *count = how_many.field;
-  if( how_many.is_reference() )
-    {
-    cbl_internal_error("%s:%d: ignoring subscripts", __func__, __LINE__);
-    }
   CHECK_FIELD(count);
 
   // This has to be on the stack, because performs can be nested
@@ -9397,7 +9393,7 @@ parser_perform_inline_times(struct cbl_perform_tgt_t *tgt,
   get_binary_value( counter,
                     NULL,
                     count,
-                    size_t_zero_node);
+                    refer_offset(how_many));
 
   SHOW_PARSE
     {
