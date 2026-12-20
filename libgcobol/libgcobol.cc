@@ -480,6 +480,7 @@ struct program_state
   int rt_low_value_character;
   int rt_high_value_character;
   std::vector<std::string> rt_currency_signs;
+  int rt_default_currency_sign;
   const unsigned short *rt_collation;  // Points to a table of 256 values;
   cbl_encoding_t rt_display_encoding;
   cbl_encoding_t rt_national_encoding;
@@ -505,6 +506,7 @@ struct program_state
     rt_high_value_character = DEGENERATE_HIGH_VALUE ;
     rt_working_init         = NOT_A_CHARACTER       ;
     rt_local_init           = NOT_A_CHARACTER       ;
+    rt_default_currency_sign = 0;
 
     // Set all the currency_sign pointers to NULL:
 
@@ -531,6 +533,7 @@ struct program_state
     rt_program_name         = ps.rt_program_name          ;
     rt_working_init         = ps.rt_working_init          ;
     rt_local_init           = ps.rt_local_init            ;
+    rt_default_currency_sign = ps.rt_default_currency_sign;
     }
   };
 
@@ -681,6 +684,13 @@ extern "C"
 void
 __gg__push_program_state()
   {
+  // __gg__currency_sign() records a program's CURRENCY signs only in the
+  // global __gg__currency_signs, so save them in the caller's state before
+  // duplicating it.  Otherwise __gg__pop_program_state() restores the stale,
+  // empty table when the callee returns, and the caller's numeric-edited
+  // PICTUREs no longer recognize their currency symbol.
+  program_states.back().rt_currency_signs = __gg__currency_signs;
+  program_states.back().rt_default_currency_sign = __gg__default_currency_sign;
   // Duplicate the state at the back of the stack
   program_states.push_back(program_states.back());
   __gg__currency_signs = program_states.back().rt_currency_signs;
@@ -699,6 +709,7 @@ __gg__pop_program_state()
   __gg__display_encoding     = program_states.back().rt_display_encoding     ;
   __gg__national_encoding    = program_states.back().rt_national_encoding    ;
   __gg__currency_signs       = program_states.back().rt_currency_signs       ;
+  __gg__default_currency_sign = program_states.back().rt_default_currency_sign;
   __gg__working_init         = program_states.back().rt_working_init         ;
   __gg__local_init           = program_states.back().rt_local_init           ;
 
