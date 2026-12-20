@@ -1493,17 +1493,38 @@ refer_is_clean(const cbl_refer_t &refer)
   }
 
 
+/* The BASED attribute is set only on the item that carries the BASED clause;
+   unlike LINKAGE, LOCAL and EXTERNAL it is not inherited by subordinate items
+   when they are defined.  Those subordinate items share their ancestor's
+   data_decl_node, which is NULL because a BASED record has no static storage.
+   They must therefore be reached through var_decl_node->data, exactly like the
+   BASED item itself.  */
+
+static bool
+field_is_based(const cbl_field_t *field)
+  {
+  for( const cbl_field_t *f = field; f; f = parent_of(f) )
+    {
+    if( f->attr & based_e )
+      {
+      return true;
+      }
+    }
+  return false;
+  }
+
 bool
 field_is_super_clean(const cbl_field_t *field)
   {
   return     // refer.field->type == FldLiteralA ||
              field->type == FldLiteralN
-          || !(field->attr & (  based_e
-                              | linkage_e
-                              | local_e
-                              | intermediate_e
-                              | any_length_e
-                              | external_e)) ;
+          || (   !(field->attr & (  based_e
+                                  | linkage_e
+                                  | local_e
+                                  | intermediate_e
+                                  | any_length_e
+                                  | external_e))
+              && !field_is_based(field)) ;
   }
 
 bool
@@ -1523,7 +1544,8 @@ refer_is_super_clean(const cbl_refer_t &refer)
                                       | local_e
                                       | intermediate_e
                                       | any_length_e
-                                      | external_e))) ;
+                                      | external_e))
+            && !field_is_based(refer.field)) ;
   }
 
 bool
@@ -1531,10 +1553,11 @@ is_working_storage(const cbl_field_t *field)
   {
   // This returns TRUE in cases where the field->data_decl_node is
   // stored in .bss or .data, and is thus directly addressable.
-  bool retval = !( field->attr & (  based_e
-                                  | linkage_e
-                                  | local_e
-                                  | intermediate_e) )
+  bool retval = (   !( field->attr & (  based_e
+                                      | linkage_e
+                                      | local_e
+                                      | intermediate_e) )
+                  && !field_is_based(field) )
                 || (field->type == FldLiteralN);
   return retval;
   }
