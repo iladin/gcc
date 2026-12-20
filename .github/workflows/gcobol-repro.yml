@@ -11,10 +11,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: gcobol-repro-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   CCACHE_DIR: ${{ github.workspace }}/../ccache
   CCACHE_BASEDIR: ${{ github.workspace }}
